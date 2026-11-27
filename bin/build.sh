@@ -29,7 +29,7 @@ for cmd in rsync zip "${COMPOSER_BIN}"; do
 	fi
 done
 
-if [ ! -f "${ROOT}/.distignore" ]; then
+if [[ ! -f "${ROOT}/.distignore" ]]; then
 	echo "Error: ${ROOT}/.distignore not found." >&2
 	exit 1
 fi
@@ -47,7 +47,7 @@ rsync -a \
 echo "Installing production dependencies"
 (
 	cd "${STAGING_DIR}"
-	if [ -n "${PHP_BIN}" ]; then
+	if [[ -n "${PHP_BIN}" ]]; then
 		"${PHP_BIN}" "$(command -v "${COMPOSER_BIN}")" install --no-dev --optimize-autoloader --no-interaction --no-progress
 	else
 		"${COMPOSER_BIN}" install --no-dev --optimize-autoloader --no-interaction --no-progress
