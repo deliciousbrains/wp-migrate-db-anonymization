@@ -163,7 +163,7 @@ class HashUniquenessTest extends TestCase {
 			)
 		);
 		$anonymizer  = new Anonymizer( $config, Factory::create(), $this->keyed );
-		$licence_key = md5( 'licence-' . mt_rand() );
+		$licence_key = bin2hex( random_bytes( 16 ) );
 
 		$from_licences = $anonymizer->anonymize_value( 'edd_licenses', 'license_key', $this->row( array( 'license_key' => $licence_key ) ), $licence_key );
 		$from_meta     = $anonymizer->anonymize_value( 'postmeta', 'meta_value', $this->row( array( 'meta_key' => '_edd_sl_key', 'meta_value' => $licence_key ) ), $licence_key );

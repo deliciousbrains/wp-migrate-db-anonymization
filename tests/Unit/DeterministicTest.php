@@ -81,11 +81,13 @@ class DeterministicTest extends TestCase {
 	}
 
 	public function test_randomness_is_restored_afterwards() {
+		// After each deterministic value Faker is reseeded randomly, so the next
+		// random value isn't predictable from the deterministic one.
 		$this->deterministic->generate( $this->faker, 'firstName', array(), 'Alice' );
-		$first = mt_rand();
+		$first = $this->faker->numberBetween( 0, PHP_INT_MAX );
 		$this->deterministic->generate( $this->faker, 'firstName', array(), 'Alice' );
 
-		$this->assertNotSame( $first, mt_rand() );
+		$this->assertNotSame( $first, $this->faker->numberBetween( 0, PHP_INT_MAX ) );
 	}
 
 	public function test_applies() {
