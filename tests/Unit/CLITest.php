@@ -505,7 +505,7 @@ class CLITest extends TestCase {
 		$key       = str_repeat( implode( '', range( 0, 9 ) ) . 'abcdef', 2 );
 		$user_id   = 1;
 		// Named as EDD_API::get_user_secret_key() names the transient.
-		$cache_id  = md5( 'edd_api_user_secret_key' . $user_id );
+		$cache_id  = self::edd_cache_name( 'edd_api_user_secret_key' . $user_id );
 		$transient = '_transient_' . $cache_id;
 		$this->wpdb->exec( 'CREATE TABLE wp_edd_orders ( id INTEGER PRIMARY KEY, email TEXT )' );
 		$this->wpdb->exec( 'CREATE TABLE wp_options ( option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT, autoload TEXT )' );

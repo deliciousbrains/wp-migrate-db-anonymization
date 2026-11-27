@@ -283,7 +283,7 @@ class FormsLogsCredentialsRulesTest extends TestCase {
 	 */
 	public function test_edd_api_keys_cached_in_transients_are_replaced( $cache_key ) {
 		$anonymizer = $this->make_anonymizer( $this->credentials_config() );
-		$hash       = md5( $cache_key . '42' );
+		$hash       = self::edd_cache_name( $cache_key . '42' );
 		$transient  = $this->row( array( 'option_id' => '9', 'option_name' => '_transient_' . $hash, 'option_value' => self::sample_key() ) );
 
 		$value = $anonymizer->anonymize_value( 'options', 'option_value', $transient, $transient->option_value );
@@ -303,10 +303,10 @@ class FormsLogsCredentialsRulesTest extends TestCase {
 		$key = str_repeat( implode( '', range( 0, 9 ) ) . 'abcdef', 2 );
 
 		return array(
-			'user ID cached by public key' => array( '_transient_' . md5( 'edd_api_user_' . $key ), '42' ),
-			'serialized cache'             => array( '_transient_' . md5( 'other' ), 'a:1:{i:0;s:3:"foo";}' ),
+			'user ID cached by public key' => array( '_transient_' . self::edd_cache_name( 'edd_api_user_' . $key ), '42' ),
+			'serialized cache'             => array( '_transient_' . self::edd_cache_name( 'other' ), 'a:1:{i:0;s:3:"foo";}' ),
 			'named transient'              => array( '_transient_edd_total_api_keys', $key ),
-			'site transient'               => array( '_site_transient_' . md5( 'other' ), $key ),
+			'site transient'               => array( '_site_transient_' . self::edd_cache_name( 'other' ), $key ),
 			'option'                       => array( 'my_plugin_hash', $key ),
 		);
 	}
@@ -324,7 +324,7 @@ class FormsLogsCredentialsRulesTest extends TestCase {
 	public function test_edd_api_key_transient_matches_the_user_meta_key_with_a_secret() {
 		$anonymizer = new Anonymizer( $this->make_config( $this->credentials_config() ), $this->make_faker(), new Deterministic( 'unit-test-secret' ) );
 		$meta       = $this->row( array( 'umeta_id' => '3', 'user_id' => '42', 'meta_key' => self::sample_key(), 'meta_value' => 'edd_user_secret_key' ) );
-		$transient  = $this->row( array( 'option_id' => '9', 'option_name' => '_transient_' . md5( 'edd_api_user_secret_key' . $meta->user_id ), 'option_value' => self::sample_key() ) );
+		$transient  = $this->row( array( 'option_id' => '9', 'option_name' => '_transient_' . self::edd_cache_name( 'edd_api_user_secret_key' . $meta->user_id ), 'option_value' => self::sample_key() ) );
 
 		$this->assertSame(
 			$anonymizer->anonymize_value( 'usermeta', 'meta_key', $meta, $meta->meta_key ),

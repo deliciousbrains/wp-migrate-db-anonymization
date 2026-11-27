@@ -15,6 +15,9 @@
 
 // The usermeta names EDD gives a user's API keys: the meta key before EDD 2.4,
 // the meta value from 2.4.
+// EDD logs requests made without an API key with the literal 'public'; keep it.
+$not_public = '/^(?!public$)/';
+
 $edd_api_user_meta_names = array( 'edd_user_public_key', 'edd_user_secret_key' );
 
 return array(
@@ -65,7 +68,7 @@ return array(
 				// in edd_logs_api_requests, to which EDD 3 migrates these logs.
 				'constraint'     => array(
 					'meta_key'   => array( 'in' => array( '_edd_log_key', '_edd_log_token' ) ),
-					'meta_value' => array( 'regex' => '/^(?!public$)/' ),
+					'meta_value' => array( 'regex' => $not_public ),
 				),
 				'fake_data_type' => 'md5',
 			),
@@ -92,11 +95,11 @@ return array(
 		// The API key and token used, or 'public' for requests made without a
 		// key, which is kept.
 		'api_key' => array(
-			'constraint'     => array( 'api_key' => array( 'regex' => '/^(?!public$)/' ) ),
+			'constraint'     => array( 'api_key' => array( 'regex' => $not_public ) ),
 			'fake_data_type' => 'md5',
 		),
 		'token'   => array(
-			'constraint'     => array( 'token' => array( 'regex' => '/^(?!public$)/' ) ),
+			'constraint'     => array( 'token' => array( 'regex' => $not_public ) ),
 			'fake_data_type' => 'md5',
 		),
 		// Query string of the request, including the key, token and any customer

@@ -19,6 +19,19 @@ abstract class TestCase extends PHPUnitTestCase {
 		\WPMDB\Anonymization\Config\Replacement::reset_password_cache();
 	}
 
+	/**
+	 * A 32-character hex string standing in for an Easy Digital Downloads
+	 * transient name. EDD names them with md5(); the credentials rule matches any
+	 * 32 hex characters, so tests build them with SHA-256 rather than a weak hash.
+	 *
+	 * @param string $seed
+	 *
+	 * @return string
+	 */
+	protected static function edd_cache_name( $seed ) {
+		return substr( hash( 'sha256', $seed ), 0, 32 );
+	}
+
 	protected function tearDown(): void {
 		wpmdb_anonymization_tests_reset_hooks();
 		wpmdb_anonymization_tests_set_environment_type( 'local' );
