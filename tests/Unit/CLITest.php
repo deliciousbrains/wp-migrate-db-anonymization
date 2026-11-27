@@ -13,6 +13,11 @@ use WPMDB\Anonymization\Tests\TestCase;
  */
 class CLITest extends TestCase {
 
+	/**
+	 * A first name Faker can't produce, so checks that it was replaced never pass by chance.
+	 */
+	const REAL_FIRST_NAME = 'Alice Fixture-Name';
+
 	const EMAIL_PATTERN = '/^[a-z0-9._-]+\.[0-9a-f]{12}@example\.com$/';
 
 	/**
@@ -101,7 +106,7 @@ class CLITest extends TestCase {
 	 */
 	protected function create_usermeta_table( $table ) {
 		$this->wpdb->exec( "CREATE TABLE \"{$table}\" ( umeta_id INTEGER PRIMARY KEY, user_id INTEGER, meta_key TEXT, meta_value TEXT )" );
-		$this->wpdb->exec( "INSERT INTO \"{$table}\" VALUES ( 1, 1, 'first_name', 'Alice' ), ( 2, 1, 'private_phone', '+44 1234 567890' ), ( 3, 1, 'locale', 'en_GB' )" );
+		$this->wpdb->exec( "INSERT INTO \"{$table}\" VALUES ( 1, 1, 'first_name', '" . self::REAL_FIRST_NAME . "' ), ( 2, 1, 'private_phone', '+44 1234 567890' ), ( 3, 1, 'locale', 'en_GB' )" );
 	}
 
 	/**
@@ -398,7 +403,7 @@ class CLITest extends TestCase {
 		$this->assertContains( 'Stopped processing wp_users: database error while ' . $action . ': Simulated database error', $this->messages( 'warning' ) );
 		$this->assertSame( array( 'wp_users', 'wp_usermeta' ), $this->summary_tables(), 'Other tables are still processed.' );
 		$this->assertSame( 'alice@real.test', $this->wpdb->rows( 'wp_users' )['1']->user_email );
-		$this->assertNotSame( 'Alice', $this->wpdb->rows( 'wp_usermeta' )['1']->meta_value );
+		$this->assertNotSame( self::REAL_FIRST_NAME, $this->wpdb->rows( 'wp_usermeta' )['1']->meta_value );
 	}
 
 	public function failed_read_provider() {
@@ -689,7 +694,7 @@ class CLITest extends TestCase {
 		$this->assertMatchesPattern( self::EMAIL_PATTERN, $users['1']->user_email );
 
 		$meta = $this->wpdb->rows( 'shop_usermeta' );
-		$this->assertNotSame( 'Alice', $meta['1']->meta_value, 'Bundled first_name rule applied.' );
+		$this->assertNotSame( self::REAL_FIRST_NAME, $meta['1']->meta_value, 'Bundled first_name rule applied.' );
 		$this->assertNotSame( '+44 1234 567890', $meta['2']->meta_value, 'Extra private_phone rule applied.' );
 		$this->assertSame( 'en_GB', $meta['3']->meta_value, 'Meta without a rule is untouched.' );
 
